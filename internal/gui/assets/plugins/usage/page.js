@@ -6760,10 +6760,11 @@ const SESS_BARS = 6;
 function sessBars(box, title, items, cur, choose, name, menu) {
   box.replaceChildren();
   box.append(sessCardHead(title));
-  const body = el("div", "sess-bars");
   let shown = items.slice(0, SESS_BARS);
   const picked = cur && items.find((x) => x.v === cur);
   if (picked && !shown.includes(picked)) shown = [...shown.slice(0, SESS_BARS - 1), picked];
+  const hasCost = shown.some((x) => x.cost && fmtCost(x));
+  const body = el("div", "sess-bars" + (hasCost ? "" : " no-cost"));
   const peak = Math.max(1, ...items.map((x) => x.n));
   for (const x of shown) {
     const r = el("button", "sess-bar" + (x.v === cur ? " on" : ""));
@@ -6774,7 +6775,8 @@ function sessBars(box, title, items, cur, choose, name, menu) {
     fill.style.width = Math.max(1.5, 100 * x.n / peak).toFixed(1) + "%";
     track.append(fill);
     const fc = x.cost ? fmtCost(x) : "";
-    r.append(el("span", "n", name(x.v)), track, el("span", "v", fmtN(x.n)), el("span", "c", fc || ""));
+    r.append(el("span", "n", name(x.v)), track, el("span", "v", fmtN(x.n)));
+    if (hasCost) r.append(el("span", "c", fc || ""));
     r.onclick = () => choose(x.v === cur ? "" : x.v);
     // a model's bar: its price, on a right-click
     if (menu) r.oncontextmenu = (e) => { e.preventDefault(); menu(r, x.v); };
